@@ -1,0 +1,16 @@
+{
+  "name": "claude-skills",
+  "owner": {
+    "name": "Vanya2003best"
+  },
+  "metadata": {
+    "description": "Скиллы Claude Code от Vanya2003best"
+  },
+  "plugins": [
+    {
+      "name": "math-reel",
+      "source": "./plugins/math-reel",
+      "description": "Ролики с полезной математикой: 3D, голос, субтитры, RU/PL"
+    }
+  ]
+}

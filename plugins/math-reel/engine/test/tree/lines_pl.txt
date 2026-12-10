@@ -1,0 +1,15 @@
+Drzewo przy domu trzeba ściąć. Pytanie: spadnie na dach czy nie?
+Do domu jest dziesięć metrów. Czyli trzeba znać wysokość drzewa. A wchodzić na górę z miarką — niebezpiecznie.
+Ale drzewo ma cień. Jego zmierzyć łatwo: dwanaście metrów osiemdziesiąt centymetrów.
+Tylko że cień to nie wysokość. Rano jest długi, w południe krótki.
+Dlatego obok wbijamy kij. Równo metr. Jego cień — metr sześćdziesiąt centymetrów.
+Słońce jest tak daleko, że jego promienie padają równolegle. Promień, kij i cień to trójkąt. A przy drzewie jest dokładnie taki sam, tylko większy.
+To trójkąty podobne. Kształt ten sam, zmienia się tylko rozmiar.
+Cień drzewa jest dłuższy od cienia kija: dwanaście i osiem dziesiątych dzielimy przez jeden i sześć dziesiątych — dokładnie osiem razy. Czyli drzewo też jest osiem razy wyższe od kija. Osiem metrów.
+Osiem to mniej niż dziesięć. Drzewo nie sięgnie domu.
+Ale jest haczyk. Krawędź cienia jest rozmyta i łatwo pomylić się o dwadzieścia centymetrów.
+Zmierzyłeś przy kiju metr czterdzieści centymetrów zamiast metra sześćdziesięciu — i drzewo urosło do ponad dziewięciu metrów. Dwadzieścia centymetrów zamieniło się w cały metr.
+Dlatego bierze się dłuższy kij, na dwa metry. Ten sam błąd przesuwa teraz wynik tylko o pół metra.
+A najlepszy moment jest wtedy, gdy cień kija jest równy samemu kijowi. Wtedy cień drzewa jest równy jego wysokości i nic nie trzeba liczyć.
+Tylko mierz oba cienie od razu: słońce nie stoi w miejscu i po pół godzinie cienie są już inne.
+Tak Tales zmierzył wysokość piramidy dwa i pół tysiąca lat temu. Kij, miarka i trójkąty podobne.

@@ -1,0 +1,2 @@
+# только для montazh.py --local (распознавание на своём компьютере, без Modal)
+faster-whisper==1.2.1

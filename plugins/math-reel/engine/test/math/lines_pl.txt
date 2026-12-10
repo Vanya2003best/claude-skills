@@ -1,0 +1,15 @@
+Zagadka, na której myli się prawie każdy.
+Owińmy Ziemię wzdłuż równika liną. To czterdzieści tysięcy kilometrów.
+Teraz wydłużmy linę tylko o jeden metr i podnieśmy ją równo nad ziemią.
+Pytanie: czy kot przeciśnie się pod nią?
+Intuicja mówi: metr na czterdzieści tysięcy kilometrów to nic. Szpara będzie cieńsza niż włos.
+Policzmy. Obwód okręgu to dwa pi razy promień.
+Na początku lina leżała na ziemi, a jej długość wynosiła dwa pi er.
+Podnieśliśmy ją o szparę. Promień to teraz er plus szpara, a długość — dwa pi razy er plus szpara.
+Nowa lina jest dłuższa od starej dokładnie o metr. Otwieramy nawias: dwa pi er plus dwa pi razy szpara. Dwa pi er jest po obu stronach — skreślamy!
+Zostaje: dwa pi razy szpara równa się jeden metr. Czyli szpara to metr podzielony przez sześć i dwadzieścia osiem setnych.
+To mniej więcej szesnaście centymetrów!
+Dlaczego? Podniesiesz linę o centymetr — wydłuży się o ponad sześć centymetrów. A żeby dodać cały metr, wystarczy podnieść ją o szesnaście.
+Kot przejdzie. I najdziwniejsze: promień Ziemi w obliczeniach się skrócił, więc odpowiedź nie zależy od rozmiaru kuli.
+Czy piłka, czy Słońce — zawsze te same szesnaście centymetrów.
+Zgadłeś? Napisz w komentarzu.

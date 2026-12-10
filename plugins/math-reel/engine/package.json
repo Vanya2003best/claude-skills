@@ -1,0 +1,27 @@
+{
+  "name": "montazh",
+  "version": "0.1.0",
+  "private": true,
+  "description": "ИИ-монтажёр разговорных рилсов на Remotion",
+  "scripts": {
+    "studio": "remotion studio",
+    "render": "remotion render Reel"
+  },
+  "dependencies": {
+    "@react-three/fiber": "^9.8.2",
+    "@remotion/cli": "4.0.549",
+    "@remotion/google-fonts": "4.0.549",
+    "@remotion/media-utils": "4.0.549",
+    "@remotion/three": "^4.0.549",
+    "@remotion/transitions": "4.0.549",
+    "@types/three": "^0.178.0",
+    "react": "19.0.0",
+    "react-dom": "19.0.0",
+    "remotion": "4.0.549",
+    "three": "^0.178.0"
+  },
+  "devDependencies": {
+    "@types/react": "19.0.0",
+    "typescript": "5.7.2"
+  }
+}
