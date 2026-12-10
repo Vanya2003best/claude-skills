@@ -16,7 +16,12 @@ import fish_tts  # noqa: E402
 LANG = sys.argv[2] if len(sys.argv) > 2 else "ru"
 VOICES = {"ru": "48ec28a45588422b977a86460c11977f",  # «Энергичный Рассказчик»
           "pl": "67481e2013064532a088e21b74113a33"}  # «Polski Prezenter» — выбран Ваней 10.12
-VOICE = sys.argv[3] if len(sys.argv) > 3 else VOICES[LANG]  # третьим аргументом — id другого голоса
+_chosen = pathlib.Path(__file__).resolve().parent.parent / "voices.json"   # выбор человека: tools/voice_pick.py --set
+_chosen = json.loads(_chosen.read_text(encoding="utf-8")) if _chosen.exists() else {}
+# порядок: третий аргумент → voices.json → голоса автора скилла
+VOICE = sys.argv[3] if len(sys.argv) > 3 else (_chosen.get(LANG) or {}).get("id") or VOICES.get(LANG)
+if not VOICE:
+    sys.exit(f"для языка {LANG} голос не выбран: .venv/Scripts/python tools/voice_pick.py {LANG}, потом --set <id>")
 SUF = "" if LANG == "ru" else f"_{LANG}"
 LEAD, GAP, TAIL, SR = 0.4, 0.5, 1.1, 48000
 

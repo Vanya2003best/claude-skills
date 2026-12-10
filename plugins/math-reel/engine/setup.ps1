@@ -75,13 +75,23 @@ if ($envText -notmatch 'FISH_API_KEY=\S' -and $Quiet) {
 	} else { Warn 'ключа нет — впиши его в .env позже (строка FISH_API_KEY=)' }
 } else { Ok 'ключ уже в .env' }
 
-Say '5/6 Modal (облако: распознавание и рендер)'
-if (Test-Path "$env:USERPROFILE\.modal.toml") { Ok 'Modal уже подключён' } elseif ($Quiet) {
-	Warn 'НЕТ ВХОДА В MODAL: запусти setup.ps1 сам в терминале (без -Quiet) или .venv\Scripts\modal token new'
-} else {
-	Write-Host '   Нужен аккаунт на https://modal.com (вход через GitHub/Google). Сейчас откроется браузер — подтверди вход.'
-	& .venv\Scripts\modal token new
-	if (Test-Path "$env:USERPROFILE\.modal.toml") { Ok 'Modal подключён' } else { Warn 'Modal не подключён — потом: .venv\Scripts\modal token new' }
+Say '5/6 Где считать: облако Modal или этот ПК'
+if (Test-Path "$env:USERPROFILE\.modal.toml") { Ok 'Modal подключён — распознавание и рендер в облаке' } else {
+	$want = $false
+	if (-not $Quiet) {
+		Write-Host '   Без Modal всё считается на этом ПК (бесплатно, ролик ~10–30 мин). С Modal быстрее, нужен аккаунт modal.com.'
+		$a = Read-Host '   Подключить Modal? (д/Н)'
+		$want = $a -match '^(д|y|да|yes)'
+	}
+	if ($want) {
+		& .venv\Scripts\modal token new
+		if (Test-Path "$env:USERPROFILE\.modal.toml") { Ok 'Modal подключён' } else { Warn 'Modal не подключён — будет считаться на ПК' }
+	}
+	if (-not (Test-Path "$env:USERPROFILE\.modal.toml")) {
+		Write-Host '   ставлю распознавание речи для ПК (faster-whisper, ~300 МБ)…'
+		& .venv\Scripts\python -m pip install -q -r requirements-local.txt
+		Ok 'всё будет считаться на этом ПК'
+	}
 }
 
 Say '6/6 Claude Code'
