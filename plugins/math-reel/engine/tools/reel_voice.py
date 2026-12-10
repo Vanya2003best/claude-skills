@@ -15,7 +15,7 @@ import fish_tts  # noqa: E402
 
 LANG = sys.argv[2] if len(sys.argv) > 2 else "ru"
 VOICES = {"ru": "48ec28a45588422b977a86460c11977f",  # «Энергичный Рассказчик»
-          "pl": "67481e2013064532a088e21b74113a33"}  # «Polski Prezenter» — выбран Ваней 10.12
+          "pl": "f0922b1dd1e94e59a94ecb3628532922"}  # «Męski Opowiadacz Historii» — выбран Ваней 10.12 (был «Polski Prezenter»)
 _chosen = pathlib.Path(__file__).resolve().parent.parent / "voices.json"   # выбор человека: tools/voice_pick.py --set
 _chosen = json.loads(_chosen.read_text(encoding="utf-8")) if _chosen.exists() else {}
 # порядок: третий аргумент → voices.json → голоса автора скилла
