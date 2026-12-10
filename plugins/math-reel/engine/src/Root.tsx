@@ -4,6 +4,7 @@ import {Reel} from './Reel';
 import type {EditProps} from './types';
 import {MathRope, type MathProps} from './MathRope';
 import {TreeShadow, type TreeProps} from './TreeShadow';
+import {HeatDegree, type HeatProps} from './HeatDegree';
 
 // Пустой пример для студии; настоящий монтаж приходит через --props=edit.json.
 const demo: EditProps = {
@@ -45,6 +46,16 @@ export const Root: React.FC = () => (
 		fps={30}
 		durationInFrames={300}
 		defaultProps={{voice: '', lines: [], duration: 10} as TreeProps}
+		calculateMetadata={({props}) => ({durationInFrames: Math.max(30, Math.round(props.duration * 30))})}
+	/>
+	<Composition
+		id="HeatDegree"
+		component={HeatDegree}
+		width={1080}
+		height={1920}
+		fps={30}
+		durationInFrames={300}
+		defaultProps={{voice: '', lines: [], duration: 10, lang: 'pl'} as HeatProps}
 		calculateMetadata={({props}) => ({durationInFrames: Math.max(30, Math.round(props.duration * 30))})}
 	/>
 	<Composition
