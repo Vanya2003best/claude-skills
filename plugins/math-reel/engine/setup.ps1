@@ -1,7 +1,7 @@
 ﻿# Установка монтажёра и скилла math-reel на новый компьютер (Windows 10/11).
 # Запуск из папки проекта:  powershell -ExecutionPolicy Bypass -File setup.ps1
 # Скрипт можно запускать повторно: что уже стоит — пропускает.
-param([switch]$Quiet)
+param([switch]$Quiet, [switch]$Modal)
 $ErrorActionPreference = 'Stop'
 Set-Location $PSScriptRoot
 
@@ -78,11 +78,7 @@ if ($envText -notmatch 'FISH_API_KEY=\S' -and $Quiet) {
 Say '5/6 Где считать: облако Modal или этот ПК'
 if (Test-Path "$env:USERPROFILE\.modal.toml") { Ok 'Modal подключён — распознавание и рендер в облаке' } else {
 	$want = $false
-	if (-not $Quiet) {
-		Write-Host '   Без Modal всё считается на этом ПК (бесплатно, ролик ~10–30 мин). С Modal быстрее, нужен аккаунт modal.com.'
-		$a = Read-Host '   Подключить Modal? (д/Н)'
-		$want = $a -match '^(д|y|да|yes)'
-	}
+	if ($Modal -and -not $Quiet) { $want = $true }   # облако — только по желанию: setup.ps1 -Modal
 	if ($want) {
 		& .venv\Scripts\modal token new
 		if (Test-Path "$env:USERPROFILE\.modal.toml") { Ok 'Modal подключён' } else { Warn 'Modal не подключён — будет считаться на ПК' }
@@ -104,4 +100,5 @@ if (Has 'claude') { Ok 'команда claude есть (монтаж соста�
 Say 'Готово'
 Write-Host '   Открой эту папку в Claude Code и напиши, например:'
 Write-Host '   «сделай ролик по математике: почему люки круглые»' -ForegroundColor White
-Write-Host '   Первый рендер в облаке дольше (~5 мин: Modal собирает образ), дальше ~5–10 мин на ролик.'
+if (Test-Path "$env:USERPROFILE\.modal.toml") { Write-Host '   Первый рендер в облаке дольше (~5 мин: Modal собирает образ), дальше ~5–10 мин на ролик.' }
+else { Write-Host '   Всё считается на этом ПК: рендер ролика ~10–30 мин.' }
