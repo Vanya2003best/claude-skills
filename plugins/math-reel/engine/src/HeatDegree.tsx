@@ -138,7 +138,7 @@ const ToonCtx = React.createContext<THREE.Texture | null>(null);
 const Mat: React.FC<{color: string; opacity?: number; emissive?: string; ei?: number}> = ({color, opacity = 1, emissive, ei = 0}) => {
 	const g = React.useContext(ToonCtx);
 	return <meshToonMaterial color={color} gradientMap={g} transparent={opacity < 1} opacity={opacity} depthWrite={opacity >= 1}
-		emissive={emissive ?? '#000000'} emissiveIntensity={ei} />;
+		emissive={emissive ?? '#000000'} emissiveIntensity={ei} polygonOffset polygonOffsetFactor={1} polygonOffsetUnits={2} />;
 };
 const Part: React.FC<{geo: React.ReactElement; color: string; pos?: [number, number, number]; rot?: [number, number, number];
 	out?: number; opacity?: number; shadow?: boolean; emissive?: string; ei?: number}> = ({geo, color, pos = [0, 0, 0], rot = [0, 0, 0],
@@ -215,7 +215,7 @@ const Box: React.FC<{size: [number, number, number]; pos: [number, number, numbe
 			</mesh>
 			{edges ? (
 				<lineSegments geometry={eg}>
-					<lineBasicMaterial color="#2a2018" transparent opacity={0.75 * opacity} />
+					<lineBasicMaterial color="#2a2018" transparent opacity={0.6 * opacity} />
 				</lineSegments>
 			) : null}
 		</group>
@@ -236,7 +236,7 @@ const Window: React.FC<{pos: [number, number, number]; rotY?: number; w?: number
 const House: React.FC<{open: number; heat: number}> = ({open, heat}) => {
 	const front = 1 - open;
 	const L = 8, D = 6, HW = 3, T = 0.3; // длина, глубина, высота стен, толщина
-	const gable = (x: number) => [new THREE.Vector3(x, HW + 0.3, -D / 2 - 0.15), new THREE.Vector3(x, HW + 0.3, D / 2 + 0.15), new THREE.Vector3(x, 5.2, 0)];
+	const gable = (x: number) => [new THREE.Vector3(x, HW + 0.32, -D / 2 - 0.15), new THREE.Vector3(x, HW + 0.32, D / 2 + 0.15), new THREE.Vector3(x, 5.2, 0)];
 	const pitch = Math.atan2(5.2 - (HW + 0.3), D / 2 + 0.15);
 	const slope = Math.hypot(5.2 - (HW + 0.3), D / 2 + 0.15) + 0.7;
 	return (
@@ -252,10 +252,8 @@ const House: React.FC<{open: number; heat: number}> = ({open, heat}) => {
 				<Box key={sx} size={[T * 0.5, HW, 0.06]} pos={[sx * (L / 2 - T / 2), 0.3 + HW / 2, D / 2 + 0.02]} color="#ffd36b" edges={false} opacity={open} />
 			))}
 			<Box size={[L, HW, T]} pos={[0, 0.3 + HW / 2, D / 2 - T / 2]} color="#f1dfbd" opacity={front} />
-			<Box size={[L, 0.45, T]} pos={[0, 0.3 + 0.225, D / 2 - T / 2]} color="#e7cfa2" />
-			<Box size={[L + 0.02, 0.06, T + 0.02]} pos={[0, 0.78, D / 2 - T / 2]} color="#ffd36b" edges={false} opacity={open} />
 			{/* потолок, фронтоны, крыша со свесами, труба */}
-			<Box size={[L, 0.2, D]} pos={[0, 0.3 + HW + 0.1, 0]} color="#f6efe2" />
+			<Box size={[L - 2 * T - 0.02, 0.16, D - T - 0.02]} pos={[0, 0.3 + HW - 0.14, -T / 2]} color="#f6efe2" edges={false} />
 			{[-L / 2, L / 2].map((x) => (
 				<mesh key={x}>
 					<bufferGeometry>
@@ -607,7 +605,7 @@ export const HeatDegree: React.FC<HeatProps> = ({voice, lines, lang = 'pl'}) => 
 	return (
 		<AbsoluteFill style={{background: 'linear-gradient(180deg,#7fb6dc 0%,#c4dced 50%,#e4eef5 75%)'}}>
 			<AbsoluteFill style={{background: 'linear-gradient(180deg,#0d1430 0%,#1d2742 60%,#2c3656 80%)', opacity: night}} />
-			<ThreeCanvas width={W} height={H} shadows camera={{fov: FOV, near: 0.1, far: 600, position: [16, 9, 22]}}
+			<ThreeCanvas width={W} height={H} dpr={1.5} shadows camera={{fov: FOV, near: 0.1, far: 600, position: [16, 9, 22]}}
 				gl={{antialias: true, alpha: true, preserveDrawingBuffer: true}}>
 				<Scene c={c} lines={lines} />
 			</ThreeCanvas>
