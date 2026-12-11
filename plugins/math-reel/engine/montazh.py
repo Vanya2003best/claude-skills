@@ -52,14 +52,15 @@ def ffprobe(path: Path) -> dict:
 
 
 # ---------------------------------------------------------------- 1. prep
-def step_prep(src: Path, job: Path) -> None:
+def step_prep(src: Path, job: Path, denoise: bool = True) -> None:
     proxy, wav = job / "proxy.mp4", job / "audio16k.wav"
     if proxy.exists() and wav.exists():
         return
     log("готовлю рабочую копию: 30 к/с, чистый звук, громкость -14 LUFS")
     # Короткая сторона → 1080 (кадр 9:16 вырезает Remotion), ключевой кадр каждую секунду — быстрая перемотка.
     vf = "fps=30,scale='if(gt(a,9/16),-2,1080)':'if(gt(a,9/16),1920,-2)':flags=lanczos,setsar=1"
-    af = "highpass=f=70,afftdn=nf=-25,loudnorm=I=-14:TP=-1.5:LRA=11"
+    # голос из синтеза чистый: без шумодава, иначе он съедает звуки сцены (свист, щелчки)
+    af = ("highpass=f=70,afftdn=nf=-25," if denoise else "") + "loudnorm=I=-14:TP=-1.5:LRA=11"
     run(["ffmpeg", "-v", "error", "-y", "-i", str(src), "-vf", vf, "-af", af,
          "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-g", "30", "-pix_fmt", "yuv420p",
          "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-movflags", "+faststart", str(proxy)])
@@ -478,7 +479,8 @@ def step_build(job: Path, args) -> None:
                   "width": int(v["width"]), "height": int(v["height"])},
         "segments": [{"in": s["in"], "out": s["out"], "at": s["at"], "zoom": s["zoom"]} for s in segs],
         "captions": caps, "titles": titles, "broll": broll, "sfx": sfx,
-        "music": ({"src": m, "volume": args.music_volume} if (m := pick_music(plan.get("music_mood", "calm"))) else None),
+        "music": ({"src": m, "volume": args.music_volume}
+                  if (m := (args.music or pick_music(plan.get("music_mood", "calm")))) else None),
         "style": style_of(args),
     }
     (job / "edit.json").write_text(json.dumps(edit, ensure_ascii=False, indent=1), encoding="utf-8")
@@ -552,6 +554,8 @@ def main() -> None:
     ap.add_argument("--pad-in", type=float, default=0.06)
     ap.add_argument("--pad-out", type=float, default=0.22)
     ap.add_argument("--music-volume", type=float, default=0.12)
+    ap.add_argument("--music", default=None, help="файл подложки в public/ (например sfx/air.wav), вместо выбора по настроению")
+    ap.add_argument("--no-denoise", action="store_true", help="не чистить шум голоса (озвучка синтезом уже чистая)")
     ap.add_argument("--concurrency", default=None)
     ap.add_argument("--stop-after", choices=STEPS, help="остановиться после шага (например plan — поправить план руками)")
     ap.add_argument("--local", action="store_true", help="всё на этом компьютере, без облака Modal")
@@ -575,7 +579,7 @@ def main() -> None:
 
     cloud = not args.local and _modal_ready()
     log("тяжёлые шаги — в облаке Modal" if cloud else "всё считаю на этом компьютере")
-    steps = [lambda: step_prep(src, job), lambda: step_transcribe(job, args.whisper, args.lang, cloud),
+    steps = [lambda: step_prep(src, job, not args.no_denoise), lambda: step_transcribe(job, args.whisper, args.lang, cloud),
              lambda: step_plan(job, args.model, args.no_llm, args.brief), lambda: step_build(job, args),
              lambda: step_render(job, out, args.concurrency, cloud)]
     first = STEPS.index(args.from_step) if args.from_step else 0

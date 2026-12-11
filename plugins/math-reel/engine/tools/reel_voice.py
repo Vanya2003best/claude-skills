@@ -73,6 +73,8 @@ subprocess.run(["ffmpeg", "-v", "error", "-y", *inputs, "-filter_complex", ";".j
                 "-ar", str(SR), "-ac", "1", str(out_dir / f"voice{SUF}.wav")], check=True)
 (HERE / f"timing{SUF}.json").write_text(json.dumps({"lines": timing, "duration": duration}), encoding="utf-8")
 (HERE / f"props{SUF}.json").write_text(json.dumps({"lines": timing, "duration": duration, "lang": LANG,
-                                                  "voice": f"jobs/{HERE.name}_src/voice{SUF}.wav"}),
+                                                  "voice": f"jobs/{HERE.name}_src/voice{SUF}.wav",
+                                                  # звуки сцены (tools/make_sfx.py): ссылки нужны, чтобы облако взяло файлы
+                                                  "sfx": {f.stem: f"sfx/{f.name}" for f in sorted((ROOT / "public" / "sfx").glob("*.wav"))}}),
                                  encoding="utf-8")
 print(f"[voice] {len(lines)} реплик, {duration} с")
