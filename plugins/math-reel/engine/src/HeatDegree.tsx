@@ -14,8 +14,6 @@ const W = 1080, H = 1920, FOV = 50;
 const deg = Math.PI / 180;
 const YEL = '#FFD23F', RED = '#FF4D4D', ORG = '#FF9F1C', GRN = '#3DDC84', BLU = '#5EC8FF';
 const ZL_PER_DEG_DAY = 5000 / (18 * 212); // 1,31 zł: сезон 5000 zł, средняя разница 18 °C, 212 дней
-const COL_X = 6.8; // столбик «разница температур»
-const yT = (T: number) => (T + 11) * 0.25; // высота уровня температуры T на столбике
 
 export type HeatProps = {voice: string; lines: {s: number; e: number}[]; duration: number; lang?: 'ru' | 'pl'};
 
@@ -55,7 +53,10 @@ const useClock = (lines: HeatProps['lines']): Clock => {
 const ease = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
 const win = (x: number, a: number, b: number) => ease(Math.max(0, Math.min(1, (x - a) / (b - a))));
 const fmt = (x: number, d = 1) => x.toFixed(d).replace('.', ',');
-const sgn = (x: number) => (x > 0.05 ? '+' : x < -0.05 ? '−' : '') + Math.abs(Math.round(x));
+const sgn = (x: number) => {
+	const r = Math.round(x);
+	return (r > 0 ? '+' : r < 0 ? '−' : '') + Math.abs(r);
+};
 
 // ── состояние истории: месяц, температуры, сезон, ночь ──────────────────────────────────────────
 type MonthKey = 'zima' | 'jan' | 'oct';
@@ -85,18 +86,18 @@ const state = (c: Clock) => {
 type Pose = [number, number, number, number, number, number];
 const KEYS: {a: Pose; b: Pose}[] = [
 	{a: [16, 9, 22, 1, 2, 0], b: [13, 8, 19, 1, 2, 0]}, // 0 зима, счёт
-	{a: [5, 6.5, 13, 0, 1.3, -0.5], b: [4, 6, 11.5, 0, 1.2, -0.5]}, // 1 дом в разрезе
-	{a: [9, 7.5, 15, 0, 2, 0], b: [8, 7.5, 14, 0, 2, 0]}, // 2 тепло уходит
-	{a: [10, 7, 16, 0.5, 2, 0], b: [9.5, 7, 15, 0.5, 2, 0]}, // 3 больше разница — толще стрелки
-	{a: [16, 6.5, 15, 2.6, 4.0, 0], b: [15, 6.5, 14, 2.6, 4.0, 0]}, // 4 столбик 18 °C
-	{a: [12, 9, 10, COL_X, 7.2, 0], b: [11.5, 9, 9.5, COL_X, 7.4, 0]}, // 5 кубик улетает
-	{a: [15, 6.5, 14, 2.6, 4.0, 0], b: [14.5, 6.5, 13.5, 2.6, 4.0, 0]}, // 6 за сезон
-	{a: [20, 5, 19, 2.8, 3.0, 0], b: [19.5, 5, 18.5, 2.8, 3.0, 0]}, // 7 январь ночь, 32 кубика
-	{a: [15, 6.5, 14, 2.6, 4.2, 0], b: [14.5, 6.5, 13.5, 2.6, 4.2, 0]}, // 8 октябрь, 12
-	{a: [17, 8, 17, 2.4, 3.8, 0], b: [16, 8, 16, 2.4, 3.8, 0]}, // 9 вопрос
-	{a: [20, 5.5, 22, COL_X - 0.5, 3.4, 0], b: [19.5, 5.5, 21.5, COL_X - 0.5, 3.4, 0]}, // 10 мороз: 32 × 1,31
-	{a: [15, 7, 16, COL_X - 0.5, 5.6, 0], b: [14.5, 7, 15.5, COL_X - 0.5, 5.6, 0]}, // 11 октябрь: 12 × 1,31
-	{a: [15, 6.5, 14, 2.6, 4.0, 0], b: [14.5, 6.5, 13.5, 2.6, 4.0, 0]}, // 12 каждый градус одинаково
+	{a: [4.5, 3.4, 13, 0.2, 1.5, -0.5], b: [4, 3.2, 12, 0.2, 1.4, -0.5]}, // 1 дом в разрезе
+	{a: [9, 4.5, 15, 0.4, 1.9, 0], b: [8.5, 4.5, 14, 0.4, 1.9, 0]}, // 2 тепло уходит
+	{a: [10, 4.8, 16, 0.6, 2, 0], b: [9.5, 4.8, 15.5, 0.6, 2, 0]}, // 3 больше разница — толще стрелки
+	{a: [13, 6.5, 23, 2.4, 2.4, 0], b: [12.5, 6.5, 22, 2.4, 2.4, 0]}, // 4 столбик 18 °C
+	{a: [12, 6, 21, 2.3, 2.4, 0], b: [11.5, 6, 20.5, 2.3, 2.4, 0]}, // 5 кубик улетает
+	{a: [13, 6.5, 23, 2.4, 2.4, 0], b: [12.5, 6.5, 22.5, 2.4, 2.4, 0]}, // 6 за сезон
+	{a: [14, 5.5, 24, 2.5, 2.4, 0], b: [13.5, 5.5, 23.5, 2.5, 2.4, 0]}, // 7 январь ночь, 32 кубика
+	{a: [13, 6.5, 23, 2.4, 2.4, 0], b: [12.5, 6.5, 22.5, 2.4, 2.4, 0]}, // 8 октябрь, 12
+	{a: [15, 8, 24, 2.5, 2.4, 0], b: [14, 8, 23, 2.5, 2.4, 0]}, // 9 вопрос
+	{a: [14, 5.5, 24, 2.5, 2.4, 0], b: [13.5, 5.5, 23.5, 2.5, 2.4, 0]}, // 10 мороз: 32 × 1,31
+	{a: [13, 6.5, 23, 2.4, 2.4, 0], b: [12.5, 6.5, 22.5, 2.4, 2.4, 0]}, // 11 октябрь: 12 × 1,31
+	{a: [13, 6.5, 23, 2.4, 2.4, 0], b: [12.5, 6.5, 22.5, 2.4, 2.4, 0]}, // 12 каждый градус одинаково
 	{a: [4, 3.5, 13, -1.2, 1.5, 3], b: [3.5, 3.3, 12, -1.2, 1.5, 3]}, // 13 уходишь из дома
 	{a: [14, 10, 24, 0, 2, 0], b: [12, 10, 22, 0, 2, 0]}, // 14 график
 	{a: [12, 10, 22, 0, 2, 0], b: [10, 10, 20, 0, 2, 0]}, // 15 график: площадь меньше
@@ -200,42 +201,95 @@ const EMIT: {p: [number, number, number]; d: [number, number, number]}[] = [
 	...[-2.4, 0, 2.4].map((x) => ({p: [x, 4.5, -0.6] as [number, number, number], d: [0, 1, -0.35] as [number, number, number]})),
 ];
 
-const House: React.FC<{cut: number; heat: number}> = ({cut, heat}) => {
-	const front = 1 - 0.88 * cut;
-	const gable = (x: number) => [new THREE.Vector3(x, 3, -3.1), new THREE.Vector3(x, 3, 3.1), new THREE.Vector3(x, 4.9, 0)];
+// Коробка с тонкими тёмными рёбрами (линии вместо вывернутой оболочки: оболочки соседних стен мерцали на углах).
+const Box: React.FC<{size: [number, number, number]; pos: [number, number, number]; color: string; rot?: [number, number, number];
+	opacity?: number; edges?: boolean; shadow?: boolean; emissive?: string; ei?: number}> = ({size, pos, color, rot = [0, 0, 0], opacity = 1,
+	edges = true, shadow = true, emissive, ei}) => {
+	const geo = useMemo(() => new THREE.BoxGeometry(...size), [size[0], size[1], size[2]]);
+	const eg = useMemo(() => new THREE.EdgesGeometry(geo), [geo]);
+	if (opacity <= 0.01) return null;
+	return (
+		<group position={pos} rotation={rot}>
+			<mesh geometry={geo} castShadow={shadow && opacity >= 1} receiveShadow>
+				<Mat color={color} opacity={opacity} emissive={emissive} ei={ei} />
+			</mesh>
+			{edges ? (
+				<lineSegments geometry={eg}>
+					<lineBasicMaterial color="#2a2018" transparent opacity={0.75 * opacity} />
+				</lineSegments>
+			) : null}
+		</group>
+	);
+};
+const Window: React.FC<{pos: [number, number, number]; rotY?: number; w?: number}> = ({pos, rotY = 0, w = 1.4}) => (
+	<group position={pos} rotation={[0, rotY, 0]}>
+		<Box size={[w + 0.2, 1.3, 0.08]} pos={[0, 0, 0]} color="#ffffff" />
+		<Box size={[w, 1.1, 0.06]} pos={[0, 0, 0.02]} color="#9fd8f5" edges={false} shadow={false} />
+		<Box size={[0.07, 1.1, 0.08]} pos={[0, 0, 0.04]} color="#ffffff" edges={false} shadow={false} />
+		<Box size={[w, 0.07, 0.08]} pos={[0, 0.1, 0.04]} color="#ffffff" edges={false} shadow={false} />
+		<Box size={[w + 0.4, 0.1, 0.25]} pos={[0, -0.7, 0.08]} color="#f2f2f2" edges={false} />
+	</group>
+);
+
+// Дом «кукольный»: целый, с потолком, крышей со свесами и трубой; передняя стена снимается целиком (open),
+// остаётся цоколь, а на срезе видна толщина стен с утеплителем.
+const House: React.FC<{open: number; heat: number}> = ({open, heat}) => {
+	const front = 1 - open;
+	const L = 8, D = 6, HW = 3, T = 0.3; // длина, глубина, высота стен, толщина
+	const gable = (x: number) => [new THREE.Vector3(x, HW + 0.3, -D / 2 - 0.15), new THREE.Vector3(x, HW + 0.3, D / 2 + 0.15), new THREE.Vector3(x, 5.2, 0)];
+	const pitch = Math.atan2(5.2 - (HW + 0.3), D / 2 + 0.15);
+	const slope = Math.hypot(5.2 - (HW + 0.3), D / 2 + 0.15) + 0.7;
 	return (
 		<group>
-			<Part geo={<boxGeometry args={[8.2, 0.2, 6.2]} />} color="#c08a55" pos={[0, 0.1, 0]} out={0.01} />
-			<Part geo={<boxGeometry args={[8.2, 3, 0.22]} />} color="#efd6a8" pos={[0, 1.6, -3]} out={0.012} />
-			<Part geo={<boxGeometry args={[0.22, 3, 6.2]} />} color="#e8cc98" pos={[-4, 1.6, 0]} out={0.012} />
-			<Part geo={<boxGeometry args={[0.22, 3, 6.2]} />} color="#e8cc98" pos={[4, 1.6, 0]} out={0.012} />
-			<Part geo={<boxGeometry args={[8.2, 3, 0.22]} />} color="#efd6a8" pos={[0, 1.6, 3]} out={0.012} opacity={front} />
-			<Part geo={<boxGeometry args={[1.1, 2.1, 0.08]} />} color="#6b3f22" pos={[-1.5, 1.15, 3.13]} out={0.03} opacity={front} shadow={false} />
-			{/* крыша: задний скат всегда, передний тает вместе с передней стеной */}
-			<Part geo={<boxGeometry args={[8.9, 0.22, 3.9]} />} color="#a33f33" pos={[0, 3.95, -1.6]} rot={[-32 * deg, 0, 0]} out={0.02} />
-			<Part geo={<boxGeometry args={[8.9, 0.22, 3.9]} />} color="#b5473a" pos={[0, 3.95, 1.6]} rot={[32 * deg, 0, 0]} out={0.02} opacity={front} />
-			{[-4, 4].map((x) => (
+			{/* фундамент и пол — выше земли, чтобы не мерцали с ней */}
+			<Box size={[L + 0.4, 0.3, D + 0.4]} pos={[0, 0.15, 0]} color="#9c9a96" />
+			<Box size={[L - 2 * T, 0.06, D - 2 * T]} pos={[0, 0.33, 0]} color="#c8935c" edges={false} />
+			{/* стены: снаружи штукатурка, в срезе — жёлтый утеплитель */}
+			<Box size={[L, HW, T]} pos={[0, 0.3 + HW / 2, -D / 2 + T / 2]} color="#f1dfbd" />
+			<Box size={[T, HW, D]} pos={[-L / 2 + T / 2, 0.3 + HW / 2, 0]} color="#ecd6ad" />
+			<Box size={[T, HW, D]} pos={[L / 2 - T / 2, 0.3 + HW / 2, 0]} color="#ecd6ad" />
+			{[-1, 1].map((sx) => (
+				<Box key={sx} size={[T * 0.5, HW, 0.06]} pos={[sx * (L / 2 - T / 2), 0.3 + HW / 2, D / 2 + 0.02]} color="#ffd36b" edges={false} opacity={open} />
+			))}
+			<Box size={[L, HW, T]} pos={[0, 0.3 + HW / 2, D / 2 - T / 2]} color="#f1dfbd" opacity={front} />
+			<Box size={[L, 0.45, T]} pos={[0, 0.3 + 0.225, D / 2 - T / 2]} color="#e7cfa2" />
+			<Box size={[L + 0.02, 0.06, T + 0.02]} pos={[0, 0.78, D / 2 - T / 2]} color="#ffd36b" edges={false} opacity={open} />
+			{/* потолок, фронтоны, крыша со свесами, труба */}
+			<Box size={[L, 0.2, D]} pos={[0, 0.3 + HW + 0.1, 0]} color="#f6efe2" />
+			{[-L / 2, L / 2].map((x) => (
 				<mesh key={x}>
 					<bufferGeometry>
 						<bufferAttribute attach="attributes-position" args={[new Float32Array(gable(x).flatMap((v) => [v.x, v.y, v.z])), 3]} />
+						<bufferAttribute attach="attributes-normal" args={[new Float32Array([0, 1, 2].flatMap(() => [Math.sign(x), 0, 0])), 3]} />
 					</bufferGeometry>
-					<meshToonMaterial color="#e2bd7d" side={THREE.DoubleSide} />
+					<meshToonMaterial color="#e9d2a6" side={THREE.DoubleSide} />
 				</mesh>
 			))}
-			{/* окна */}
-			<Part geo={<boxGeometry args={[1.6, 1.1, 0.06]} />} color="#9fd8f5" pos={[0, 2.0, -2.86]} out={0.03} shadow={false} />
-			<Part geo={<boxGeometry args={[0.06, 1.1, 1.4]} />} color="#9fd8f5" pos={[-3.86, 2.0, 0.6]} out={0.03} shadow={false} />
-			<Part geo={<boxGeometry args={[0.06, 1.1, 1.4]} />} color="#9fd8f5" pos={[3.86, 2.0, -0.6]} out={0.03} shadow={false} />
-			{/* внутри: батарея, печь, диван, термостат */}
-			<Part geo={<boxGeometry args={[1.8, 0.75, 0.16]} />} color="#f4f4f4" pos={[0, 0.65, -2.75]} out={0.04} emissive="#ff5a1c" ei={0.55 * heat} />
-			{[-0.7, -0.35, 0, 0.35, 0.7].map((x) => (
-				<Part key={x} geo={<boxGeometry args={[0.06, 0.7, 0.2]} />} color="#e6e6e6" pos={[x, 0.65, -2.66]} out={0} emissive="#ff5a1c" ei={0.7 * heat} />
+			{[-1, 1].map((sz) => (
+				<Box key={sz} size={[L + 0.9, 0.24, slope]} pos={[0, (HW + 0.3 + 5.2) / 2 + 0.05, sz * ((D / 2 + 0.15) / 2 + 0.25)]}
+					rot={[sz * pitch, 0, 0]} color={sz < 0 ? '#a83e32' : '#b9483a'} />
 			))}
-			<Part geo={<boxGeometry args={[0.8, 1.5, 0.65]} />} color="#f2f2f2" pos={[-3.35, 0.95, -2.4]} out={0.03} />
-			<Part geo={<boxGeometry args={[0.3, 0.22, 0.05]} />} color="#ff8a2a" pos={[-3.35, 0.75, -2.06]} out={0} emissive="#ff6a00" ei={1.2 * heat} />
-			<Part geo={<boxGeometry args={[2.0, 0.5, 0.9]} />} color="#d0574a" pos={[1.6, 0.45, 0.4]} out={0.03} />
-			<Part geo={<boxGeometry args={[2.0, 0.6, 0.25]} />} color="#c24c40" pos={[1.6, 0.85, -0.05]} out={0.03} />
-			<Part geo={<boxGeometry args={[0.06, 0.32, 0.24]} />} color="#ffffff" pos={[3.86, 1.45, 1.2]} out={0.08} />
+			<Box size={[0.7, 1.9, 0.7]} pos={[-2.3, 5.1, -1.2]} color="#9b4a3c" />
+			<Box size={[0.9, 0.18, 0.9]} pos={[-2.3, 6.1, -1.2]} color="#7d3a2f" />
+			{/* окна и дверь */}
+			<Window pos={[0, 2.2, -D / 2 + T + 0.03]} />
+			<Window pos={[-L / 2 - 0.05, 2.1, 0.6]} rotY={-Math.PI / 2} />
+			<Window pos={[L / 2 + 0.05, 2.1, -1.2]} rotY={Math.PI / 2} />
+			<group position={[L / 2 + 0.05, 1.35, 1.6]} rotation={[0, Math.PI / 2, 0]}>
+				<Box size={[1.2, 2.1, 0.1]} pos={[0, 0, 0]} color="#7a4526" />
+				<Box size={[0.1, 0.1, 0.12]} pos={[0.4, -0.05, 0.06]} color="#e8c547" edges={false} />
+			</group>
+			{/* внутри: батарея под окном, печь, диван, термостат */}
+			<Box size={[1.8, 0.75, 0.16]} pos={[0, 0.85, -D / 2 + T + 0.12]} color="#f4f4f4" emissive="#ff5a1c" ei={0.55 * heat} />
+			{[-0.7, -0.35, 0, 0.35, 0.7].map((x) => (
+				<Box key={x} size={[0.06, 0.7, 0.2]} pos={[x, 0.85, -D / 2 + T + 0.2]} color="#e6e6e6" edges={false} emissive="#ff5a1c" ei={0.7 * heat} />
+			))}
+			<Box size={[0.8, 1.5, 0.65]} pos={[-L / 2 + T + 0.5, 1.1, -D / 2 + T + 0.4]} color="#f2f2f2" />
+			<Box size={[0.3, 0.22, 0.05]} pos={[-L / 2 + T + 0.5, 0.9, -D / 2 + T + 0.75]} color="#ff8a2a" edges={false} emissive="#ff6a00" ei={1.2 * heat} />
+			<Box size={[2.2, 0.45, 0.95]} pos={[1.5, 0.6, 0.6]} color="#d0574a" />
+			<Box size={[2.2, 0.6, 0.25]} pos={[1.5, 1.0, 0.15]} color="#c24c40" />
+			<Box size={[2.8, 0.03, 1.8]} pos={[0.6, 0.37, 1.2]} color="#7fb0c9" edges={false} />
+			<Box size={[0.06, 0.32, 0.24]} pos={[L / 2 - T - 0.03, 1.65, 0.8]} color="#ffffff" />
 		</group>
 	);
 };
@@ -274,29 +328,23 @@ const Scene: React.FC<{c: Clock; lines: HeatProps['lines']}> = ({c, lines}) => {
 	camera.updateMatrixWorld();
 	const g = useToon();
 	const s = state(c);
-	const cut = c.i === 0 ? 0 : c.i === 1 ? win(c.p(1), 0.05, 0.5) : c.i < 13 ? 1 : c.i === 13 ? 1 - win(c.p(13), 0, 0.3) : 0;
+	const cut = c.i === 0 ? 0 : c.i === 1 ? win(c.p(1), 0.05, 0.45) : c.i < 13 ? 1 : c.i === 13 ? 1 - win(c.p(13), 0, 0.3) : 0;
 	const k = Math.max(0, s.inn - s.out) / 18;
 	const arrowsOp = c.i < 2 ? 0 : c.i === 2 ? win(c.p(2), 0.15, 0.4) : c.i >= 14 && c.i <= 15 ? 0.35 : 1;
-	// столбик: кубик на градус от «двора» до «дома»
-	const colV = c.i < 4 ? 0 : c.i === 4 ? win(c.p(4), 0.25, 0.6) : c.i <= 12 ? 1 : c.i === 13 ? 1 - win(c.p(13), 0, 0.3) : 0;
-	const lo = Math.round(s.out), hi = c.i === 5 || c.i === 6 ? 21 : 22;
-	const n = hi - lo;
-	const fly = c.i === 5 ? win(c.p(5), 0.12, 0.45) : 0;
-	const hl = c.i >= 10 && c.i <= 12;
 	return (
 		<ToonCtx.Provider value={g}>
 			<fog attach="fog" args={[mixC('#dbe9f2', '#1d2742', s.night), 45, 130]} />
 			<ambientLight intensity={0.6 - 0.3 * s.night} />
 			<hemisphereLight args={['#e6f3ff', '#9aa7b4', 0.35]} />
 			<directionalLight position={[-18, 30, 22]} intensity={3.0 * (1 - 0.7 * s.night)} castShadow shadow-mapSize={[4096, 4096]}
-				shadow-bias={-0.0004} shadow-camera-left={-22} shadow-camera-right={22} shadow-camera-top={22} shadow-camera-bottom={-22}
+				shadow-bias={-0.0004} shadow-normalBias={0.03} shadow-camera-left={-22} shadow-camera-right={22} shadow-camera-top={22} shadow-camera-bottom={-22}
 				shadow-camera-near={1} shadow-camera-far={120} />
 			<pointLight position={[0, 2.4, -0.5]} intensity={(cut > 0.3 ? 14 : 0) + 10 * s.night} distance={9} color="#ffb067" />
-			<mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+			<mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.02, 0]} receiveShadow>
 				<planeGeometry args={[400, 400]} />
 				<Mat color={mixC('#eef4f8', '#b5a25a', s.autumn)} />
 			</mesh>
-			<House cut={cut} heat={c.i >= 14 && c.i <= 15 ? 0.4 : 1} />
+			<House open={cut} heat={c.i >= 14 && c.i <= 15 ? 0.4 : 1} />
 			{TREES.map(([x, z, r], q) => (
 				<group key={q} position={[x, 0, z]}>
 					<Part geo={<cylinderGeometry args={[0.2, 0.3, 1.6, 8]} />} color="#7a4a2a" pos={[0, 0.8, 0]} shadow={false} />
@@ -311,30 +359,6 @@ const Scene: React.FC<{c: Clock; lines: HeatProps['lines']}> = ({c, lines}) => {
 				<HeatArrow key={q} from={new THREE.Vector3(...e.p)} dir={new THREE.Vector3(...e.d).normalize()} k={k} t={c.t} phase={(q * 0.37) % 1}
 					op={arrowsOp} />
 			))}
-			{/* столбик «разница температур»: шкала и кубики */}
-			{colV > 0 ? (
-				<group>
-					<Beam a={new THREE.Vector3(COL_X - 0.55, yT(-10), 0)} b={new THREE.Vector3(COL_X - 0.55, yT(22.4), 0)} r={0.035} color="#ffffff"
-						opacity={0.85 * colV} />
-					{[-10, -5, 0, 5, 10, 15, 20].map((T) => (
-						<Beam key={T} a={new THREE.Vector3(COL_X - 0.75, yT(T), 0)} b={new THREE.Vector3(COL_X - 0.35, yT(T), 0)} r={0.03}
-							color="#ffffff" opacity={0.85 * colV} />
-					))}
-					{Array.from({length: Math.max(0, n)}, (_, q) => {
-						const T = lo + q;
-						if (q >= colV * n + 0.001) return null;
-						const top = q === n - 1 && hl;
-						return (
-							<Part key={T} geo={<boxGeometry args={[0.7, 0.21, 0.7]} />} color={top ? GRN : tempColor(T + 0.5)}
-								pos={[COL_X, yT(T + 0.5), 0]} out={0.04} shadow={false} />
-						);
-					})}
-					{fly > 0 && fly < 0.99 ? (
-						<Part geo={<boxGeometry args={[0.7, 0.21, 0.7]} />} color={GRN} pos={[COL_X + 2.6 * fly, yT(21.5) + 2.4 * fly, 0]}
-							rot={[0, fly * 4, fly * 2]} out={0.04} opacity={1 - fly} shadow={false} />
-					) : null}
-				</group>
-			) : null}
 		</ToonCtx.Provider>
 	);
 };
@@ -470,6 +494,53 @@ const Graph: React.FC<{c: Clock; lang: Lang; show: number}> = ({c, lang, show}) 
 	);
 };
 
+// Шкала «разница температур» поверх кадра (справа): 1 кубик = 1 °C от «двора» до «дома».
+const Thermo: React.FC<{c: Clock; lang: Lang; show: number}> = ({c, lang, show}) => {
+	const T = TXT[lang];
+	if (show <= 0) return null;
+	const s = state(c);
+	const TOP = 520, PX = 21, BX = 930, BW = 84;
+	const yy = (t: number) => TOP + (23 - t) * PX;
+	const lo = Math.round(s.out), hi = c.i === 5 || c.i === 6 ? 21 : 22;
+	const n = Math.max(0, hi - lo);
+	const grow = c.i === 4 ? win(c.p(4), 0.3, 0.65) : 1;
+	const fly = c.i === 5 ? win(c.p(5), 0.12, 0.45) : 0;
+	const hl = c.i >= 10 && c.i <= 12;
+	const lab = (y: number, text: string, color: string, size = 40): React.ReactNode => (
+		<div style={{position: 'absolute', right: W - BX + 18, top: y, transform: 'translateY(-50%)', fontFamily: font, fontWeight: 900, fontSize: size,
+			color, background: 'rgba(20,22,26,.86)', padding: '4px 16px', borderRadius: 14, border: `4px solid ${color}`, whiteSpace: 'nowrap'}}>{text}</div>
+	);
+	return (
+		<div style={{position: 'absolute', inset: 0, opacity: show}}>
+			<div style={{position: 'absolute', left: BX - 14, top: yy(22.6), width: BW + 28, height: yy(-10.6) - yy(22.6), borderRadius: 40,
+				background: 'rgba(255,255,255,.55)', border: '4px solid rgba(40,40,40,.35)'}} />
+			{[-10, 0, 10, 20].map((t) => (
+				<div key={t} style={{position: 'absolute', left: BX + BW + 18, top: yy(t), transform: 'translateY(-50%)', fontFamily: font, fontWeight: 900,
+					fontSize: 26, color: '#1d2a33'}}>{t > 0 ? '+' + t : t}°</div>
+			))}
+			{Array.from({length: n}, (_, q) => {
+				if (q >= grow * n + 0.001) return null;
+				const t = lo + q;
+				const top = q === n - 1 && hl;
+				return <div key={t} style={{position: 'absolute', left: BX, top: yy(t + 1) + 1, width: BW, height: PX - 3, borderRadius: 5,
+					background: top ? GRN : tempColor(t + 0.5), border: '2px solid rgba(0,0,0,.35)'}} />;
+			})}
+			{fly > 0 && fly < 0.99 ? (
+				<div style={{position: 'absolute', left: BX + 60 * fly, top: yy(22) - 160 * fly, width: BW, height: PX - 3, borderRadius: 5, background: GRN,
+					border: '2px solid rgba(0,0,0,.35)', opacity: 1 - fly, transform: `rotate(${fly * 40}deg)`}} />
+			) : null}
+			{grow > 0.9 ? (
+				<>
+					{lab(yy(hi - 0.5), `${T.inside} ${hi}°`, '#ff8a7a')}
+					{lab(yy(lo + 0.5), `${T.out} ${sgn(s.out)}°`, BLU)}
+					{lab((yy(hi) + yy(lo)) / 2, `Δ ${hi - lo}°`, YEL, 56)}
+					{hl ? lab(yy(hi - 0.5) - 66, '1° = 1,31 zł', GRN, 36) : null}
+				</>
+			) : null}
+		</div>
+	);
+};
+
 const Overlay: React.FC<{c: Clock; lines: HeatProps['lines']; lang: Lang}> = ({c, lines, lang}) => {
 	const T = TXT[lang];
 	const frame = useCurrentFrame();
@@ -483,19 +554,13 @@ const Overlay: React.FC<{c: Clock; lines: HeatProps['lines']; lang: Lang}> = ({c
 		if (c.i === k && frame < startF) return 0;
 		return spring({frame: frame - startF, fps, config: {damping: 14, stiffness: 160}});
 	};
-	const colOn = c.i >= 4 && c.i <= 12 ? (c.i === 4 ? win(c.p(4), 0.5, 0.7) : 1) : 0;
-	const hi = c.i === 5 || c.i === 6 ? 21 : 22;
-	const dT = hi - Math.round(s.out);
+	const colOn = c.i >= 4 && c.i <= 12 ? (c.i === 4 ? win(c.p(4), 0.2, 0.4) : 1) : c.i === 13 ? 1 - win(c.p(13), 0, 0.2) : 0;
 	const graphShow = c.i === 14 ? win(c.p(14), 0, 0.12) : c.i === 15 ? 1 : 0;
 	return (
 		<AbsoluteFill>
 			{graphShow > 0 ? <AbsoluteFill style={{background: `rgba(10,14,22,${0.35 * graphShow})`}} /> : null}
 			<Hud c={c} lang={lang} />
-			{/* ярлыки у столбика */}
-			<Tag cam={cam} at={new THREE.Vector3(COL_X + 1.7, yT(hi), 0)} text={`${T.inside} ${hi}°`} show={colOn} color="#ff8a7a" />
-			<Tag cam={cam} at={new THREE.Vector3(COL_X + 1.7, yT(Math.round(s.out)), 0)} text={`${T.out} ${sgn(s.out)}°`} show={colOn} color={BLU} />
-			<Tag cam={cam} at={new THREE.Vector3(COL_X - 2.0, (yT(hi) + yT(Math.round(s.out))) / 2, 0)} text={`Δ ${dT}°`} show={colOn} size={58} />
-			<Tag cam={cam} at={new THREE.Vector3(COL_X - 3.2, yT(hi - 0.5), 0)} text="1° = 1,31 zł" show={pop(10, 0.55, 12)} color={GRN} />
+			<Thermo c={c} lang={lang} show={colOn} />
 			<Tag cam={cam} at={new THREE.Vector3(3.86, 2.0, 1.2)} text={`${Math.round(s.inn)}°C`} show={pop(1, 0.6, 1)} color="#ff8a7a" />
 
 			<Card show={pop(0, 0.08)} head={T.heating}>{T.bill}</Card>

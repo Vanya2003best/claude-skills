@@ -64,8 +64,8 @@ description: "Сделать короткий вертикальный роли�
 - `.venv/Scripts/python tools/reel_voice.py test/<имя>` и `… test/<имя> pl` → голос в `public/jobs/<имя>_src/`,
   `props.json` / `props_pl.json` в папке ролика. Кэш по тексту: правка одной строки переозвучивает только её.
 - Голос берётся из `voices.json` в рабочей папке (выбор этого человека), если его нет — голоса автора скилла:
-  ru `48ec28a45588422b977a86460c11977f` «Энергичный Рассказчик», pl `f0922b1dd1e94e59a94ecb3628532922`
-  «Męski Opowiadacz Historii». Третий аргумент `reel_voice.py` — разово другой id.
+  ru `48ec28a45588422b977a86460c11977f` «Энергичный Рассказчик», pl `48df424f77cb4aa9b459161ac858e1ef`
+  «POLISH» (#SHORT). Третий аргумент `reel_voice.py` — разово другой id.
 - **Подбор голоса** («подбери голос», «голос не нравится», новый язык):
   1. `.venv/Scripts/python tools/voice_pick.py <язык> [слова поиска…] --n 6` — образцы одной фразой в
      `out/voices_<язык>/`, список с id — `list.txt`. Слова поиска — по запросу человека: lektor, narrator, energiczny,
